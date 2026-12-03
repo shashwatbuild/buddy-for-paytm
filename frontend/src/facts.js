@@ -65,7 +65,9 @@ export function summarize(run, reply, lang = 'en') {
   const data = res.data && typeof res.data === 'object' ? res.data : res
   const status = res.status || data.status
   const fraud = status === 'NOT_FOUND_SUSPECTED_FAKE' || reply.tone === 'bad'
-  const [kind, chip] = run?.unclear ? ['warn', t(lang, 'cUnclear')] // not "Done": the buddy asked to rephrase
+  // Queued for retry: Paytm never answered, so no status from the stand-in may be shown as done.
+  const [kind, chip] = run?.triage?.fallback === 'AUTO_RETRY' ? ['warn', t(lang, 'cQueued')]
+    : run?.unclear ? ['warn', t(lang, 'cUnclear')] // not "Done": the buddy asked to rephrase
     : run?.info ? ['ok', t(lang, 'cBooks')]
     : tone(lang, status, fraud, run?.live ? run.escalated : run?.sc?.intent === 'ESCALATE_HUMAN' || !!res.ticket, !!reply.confirm)
 

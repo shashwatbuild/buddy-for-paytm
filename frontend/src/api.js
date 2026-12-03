@@ -1,10 +1,14 @@
 import { PAYTM_URL, MERCHANT_URL, MID, SARVAM_URL } from './config.js'
+import { getToken, setToken } from './auth.jsx'
 
 async function req(url, opts = {}, timeout = 15000) {
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), timeout)
   try {
-    const r = await fetch(url, { ...opts, signal: ctrl.signal })
+    const mine = url.startsWith(MERCHANT_URL) // the session goes to our own service only
+    const headers = mine && getToken() ? { ...opts.headers, Authorization: `Bearer ${getToken()}` } : opts.headers
+    const r = await fetch(url, { ...opts, headers, signal: ctrl.signal })
+    if (mine && r.status === 401 && getToken()) setToken('') // expired or revoked: back to the login screen
     if (!r.ok) {
       const err = new Error(`HTTP ${r.status}`)
       err.status = r.status

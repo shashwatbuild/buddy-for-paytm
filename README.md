@@ -6,6 +6,29 @@ An AI teammate for merchants: Buddy, on the merchant's side, works with Paytm-si
 
 **Team project:** built together by a hackathon team. See the commit history for each person's work.
 
+## What is simulated
+
+This is a working prototype. These screens look and behave like the finished product, but have **no real account
+or service behind them**. They appear only when `BUDDY_SIMULATOR=1`; leave it empty for real shops.
+
+| Screen | What really happens |
+|---|---|
+| Buddy on WhatsApp (showcase below the app on desktop) | A WhatsApp-style chat with its agent mesh. Summary, reorder list, catalog and customer replies use the shop's real records; nothing goes to WhatsApp and no "Send" or "Approve" button sends anything |
+| Shipping, in WhatsApp | One hardcoded order. "Book pickup" books nothing |
+| Ads, in WhatsApp | Hardcoded campaign and reach. No ad is published and no money is spent |
+| Bill photo, in WhatsApp | The photo is not read. Every photo gives the same two items, which are added to real stock if approved |
+| Test events | Stand in for events from the payments side |
+
+The agents in the WhatsApp mesh are fixed rule-based flows, not language models.
+
+The Shiprocket, Meta and Google marks in the WhatsApp cards are simple drawings for the prototype; Buddy is
+not affiliated with those companies. Courier, supplier and reach numbers on the cards are examples.
+
+To fill an account with the Sharma Electronics sample shop (it deletes that account's records first):
+`cd services/merchant_agent && python sample_shop.py <mobile> --replace`
+
+Settlement, loan and payment screens use sample data. The Tally file has not been verified by importing it into Tally.
+
 | Port | Service |
 |---|---|
 | 8001 | `services/sarvam_service`: Sarvam STT / TTS / LLM / document vision |

@@ -5,15 +5,30 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import auth
 import udhaar
+
+
+def build_app():
+    app = FastAPI()
+    app.include_router(auth.router)
+    app.include_router(udhaar.router)
+    return app
+
+
+def signup(client, phone="9000000001", shop="Sharma Electronics"):
+    r = client.post("/merchant/auth/signup", json={"phone": phone, "pin": "482916", "shop_name": shop,
+                                                   "invite_code": "test-invite"})
+    return {"Authorization": f"Bearer {r.json()['token']}"}
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("UDHAAR_DB", str(tmp_path / "udhaar.db"))
-    app = FastAPI()
-    app.include_router(udhaar.router)
-    return TestClient(app)
+    monkeypatch.setenv("BUDDY_INVITE_CODE", "test-invite")
+    c = TestClient(build_app())
+    c.headers.update(signup(c))
+    return c
 
 
 def add(client, name="Ramesh", **extra):
@@ -67,11 +82,14 @@ def test_double_tap_does_not_duplicate_a_customer(client):
 
 def test_merchants_cannot_touch_each_others_customers(client):
     cid = add(client)
-    assert client.get(f"/merchant/udhaar/customers/{cid}?mid=OTHER").status_code == 404
-    r = client.post("/merchant/udhaar/entries", json={"mid": "OTHER", "customer_id": cid, "type": "given",
-                                                      "amount_paise": 100, "request_id": "req-other"})
+    other = signup(client, phone="9000000002", shop="Other Shop")
+    assert client.get(f"/merchant/udhaar/customers/{cid}", headers=other).status_code == 404
+    r = client.post("/merchant/udhaar/entries", headers=other,
+                    json={"customer_id": cid, "type": "given", "amount_paise": 100, "request_id": "req-other"})
     assert r.status_code == 404
-    assert client.get("/merchant/udhaar?mid=OTHER").json()["customers"] == []
+    # a merchant id sent by the client is ignored: the session decides
+    mine = client.get("/merchant/auth/me").json()["id"]
+    assert client.get(f"/merchant/udhaar?mid={mine}", headers=other).json()["customers"] == []
 
 
 def test_reminder_only_when_money_is_due(client):
@@ -79,7 +97,7 @@ def test_reminder_only_when_money_is_due(client):
     url = f"/merchant/udhaar/customers/{cid}/reminder"
     assert client.post(url, json={}).status_code == 409
     entry(client, cid, "given", 450050, "req-0001")
-    out = client.post(url, json={"lang": "hi", "shop_name": "Sharma Electronics"}).json()
+    out = client.post(url, json={"lang": "hi"}).json()
     assert "₹4,500.50" in out["message"] and out["whatsapp_link"].startswith("https://wa.me/919876543210?text=")
 
 
@@ -95,6 +113,5 @@ def test_undo_removes_an_entry_but_never_goes_negative(client):
 def test_data_survives_a_restart(client):
     cid = add(client)
     entry(client, cid, "given", 700, "req-0001")
-    again = FastAPI()
-    again.include_router(udhaar.router)
-    assert TestClient(again).get("/merchant/udhaar").json()["total_paise"] == 700
+    again = TestClient(build_app())
+    assert again.get("/merchant/udhaar", headers=dict(client.headers)).json()["total_paise"] == 700

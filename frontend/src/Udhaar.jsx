@@ -3,15 +3,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { I } from './icons.jsx'
-import { MERCHANT_URL } from './config.js'
+import { authed, getToken } from './auth.jsx'
 
 const T = {
   en: { title: 'Udhaar', pending: 'Money pending', from: (n) => `from ${n} customer${n === 1 ? '' : 's'}`, none: 'No udhaar pending', late: (n) => `${n} overdue`, open: 'Open udhaar book',
-    off: 'Cannot reach the Buddy server, so udhaar records are not shown.', retry: 'Try again', add: 'Add udhaar', name: 'Customer name', phone: 'Mobile (optional)', amount: 'Amount ₹', save: 'Save',
+    off: 'Cannot reach the Buddy server, so udhaar records are not shown.', needLogin: 'Log in to see udhaar', out: 'Log out', retry: 'Try again', add: 'Add udhaar', name: 'Customer name', phone: 'Mobile (optional)', amount: 'Amount ₹', save: 'Save',
     got: 'Got money', gave: 'Gave more', remind: 'Remind', history: 'History', undo: 'Undo', days: (n) => `${n} day${n === 1 ? '' : 's'} old`, clear: 'All paid', send: 'Open WhatsApp', cancel: 'Cancel',
     bad: 'Enter an amount like 500 or 450.50', given: 'Given', received: 'Received', empty: 'No customers yet', emptySub: 'Add your first udhaar. Buddy will track it and help you collect it.', newT: 'New udhaar', who: 'Who took udhaar?', all: 'All', lateTab: 'Overdue', paidTab: 'Paid', nothing: 'Nothing here.', full: 'Full amount', today: 'Added today', reminded: 'Reminder drafted', close: 'Close' },
   hi: { title: 'उधार', pending: 'बाकी पैसा', from: (n) => `${n} ग्राहकों से`, none: 'कोई उधार बाकी नहीं', late: (n) => `${n} पुराने`, open: 'उधार खाता खोलिए',
-    off: 'Buddy सर्वर से संपर्क नहीं हो रहा, इसलिए उधार नहीं दिख रहा।', retry: 'फिर कोशिश करें', add: 'उधार जोड़िए', name: 'ग्राहक का नाम', phone: 'मोबाइल (ज़रूरी नहीं)', amount: 'रकम ₹', save: 'सेव करें',
+    off: 'Buddy सर्वर से संपर्क नहीं हो रहा, इसलिए उधार नहीं दिख रहा।', needLogin: 'उधार देखने के लिए लॉग इन कीजिए', out: 'लॉग आउट', retry: 'फिर कोशिश करें', add: 'उधार जोड़िए', name: 'ग्राहक का नाम', phone: 'मोबाइल (ज़रूरी नहीं)', amount: 'रकम ₹', save: 'सेव करें',
     got: 'पैसा मिला', gave: 'और दिया', remind: 'याद दिलाएँ', history: 'हिसाब', undo: 'हटाएँ', days: (n) => `${n} दिन पुराना`, clear: 'पूरा चुका दिया', send: 'WhatsApp खोलें', cancel: 'रद्द करें',
     bad: 'रकम ऐसे लिखिए: 500 या 450.50', given: 'दिया', received: 'मिला', empty: 'अभी कोई ग्राहक नहीं', emptySub: 'पहला उधार जोड़िए। Buddy हिसाब रखेगा और पैसा वापस लाने में मदद करेगा।', newT: 'नया उधार', who: 'किसने उधार लिया?', all: 'सभी', lateTab: 'पुराने', paidTab: 'चुकाए', nothing: 'यहाँ कुछ नहीं है।', full: 'पूरी रकम', today: 'आज जोड़ा', reminded: 'याद दिलाने का संदेश', close: 'बंद करें' },
 }
@@ -20,37 +20,23 @@ const money = (p) => '₹' + (p / 100).toLocaleString('en-IN', { maximumFraction
 const newId = () => (globalThis.crypto?.randomUUID?.() || `r-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 const toPaise = (s) => (/^\d{1,8}(\.\d{1,2})?$/.test(s.trim()) && Number(s) > 0 ? Math.round(Number(s) * 100) : null)
 
-async function api(path, body, lang) {
-  const r = await fetch(`${MERCHANT_URL}/merchant/udhaar${path}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  const j = await r.json().catch(() => null)
-  if (!r.ok) throw new Error(j?.detail?.[lang === 'hi' ? 'message_hi' : 'message'] || `Error ${r.status}`)
-  return j
-}
+const api = (path, body, lang) => authed(`/merchant/udhaar${path}`, body, lang)
 
-function useSummary(mid, lang) {
+function useSummary(lang) {
   const [data, setData] = useState(null)
   const [down, setDown] = useState(false)
-  const load = () => api(`?mid=${encodeURIComponent(mid)}`, undefined, lang).then((d) => { setData(d); setDown(false) }).catch(() => setDown(true))
-  useEffect(() => { load() }, [mid])
-  return { data, down, load }
-}
-
-export function UdhaarCard({ mid, lang, onOpen }) {
-  const t = T[lang] || T.en
-  const { data, down } = useSummary(mid, lang)
-  return (
-    <button className="card ud-card row between" onClick={onOpen}>
-      <span>
-        <b>{t.title}</b>
-        <span className="muted sm">{down ? t.off : !data ? '…' : data.total_paise > 0 ? `${money(data.total_paise)} · ${t.from(data.owing_count)}` : t.none}</span>
-      </span>
-      <I.Chev size={16} />
-    </button>
-  )
+  const [out, setOut] = useState(!getToken())
+  const load = () => {
+    if (!getToken()) { setOut(true); setData(null); return Promise.resolve() }
+    setOut(false)
+    return api('', undefined, lang).then((d) => { setData(d); setDown(false) }).catch((e) => (e.status === 401 ? (setOut(true), setData(null)) : setDown(true)))
+  }
+  useEffect(() => { load() }, [])
+  return { data, down, out, load }
 }
 
 // Same bottom sheet as the app's "send a photo" sheet.
-function Sheet({ title, close, closeLabel, children }) {
+export function Sheet({ title, close, closeLabel, children }) {
   return createPortal(
     <div className="attach-sheet ud-veil" onClick={close}>
       <div className="as-card" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
@@ -61,9 +47,9 @@ function Sheet({ title, close, closeLabel, children }) {
     </div>, document.querySelector('.phone') || document.body)
 }
 
-export default function Udhaar({ mid, shop, lang, back }) {
+export default function Udhaar({ lang, back }) {
   const t = T[lang] || T.en
-  const { data, down, load } = useSummary(mid, lang)
+  const { data, down, out, load } = useSummary(lang)
   const [form, setForm] = useState({ name: '', phone: '', amount: '' })
   const [act, setAct] = useState(null) // { id, type, amount, requestId }
   const [draft, setDraft] = useState(null) // { id, message, whatsapp_link }
@@ -77,7 +63,7 @@ export default function Udhaar({ mid, shop, lang, back }) {
   const run = async (fn) => {
     if (busy) return
     setBusy(true); setErr('')
-    try { await fn(); await load() } catch (e) { setErr(e.message) } finally { setBusy(false) }
+    try { await fn(); await load(); window.dispatchEvent(new Event('buddy-data')) } catch (e) { setErr(e.message); if (e.status === 401) await load() } finally { setBusy(false) }
   }
 
   const addNew = (e) => {
@@ -85,8 +71,8 @@ export default function Udhaar({ mid, shop, lang, back }) {
     const paise = toPaise(form.amount)
     if (!paise) return setErr(t.bad)
     run(async () => {
-      const c = await api('/customers', { mid, name: form.name, phone: form.phone || null }, lang)
-      await api('/entries', { mid, customer_id: c.id, type: 'given', amount_paise: paise, request_id: newReq.current }, lang)
+      const c = await api('/customers', { name: form.name, phone: form.phone || null }, lang)
+      await api('/entries', { customer_id: c.id, type: 'given', amount_paise: paise, request_id: newReq.current }, lang)
       newReq.current = newId(); setForm({ name: '', phone: '', amount: '' }); setAdding(false); setOpen(c.id)
     })
   }
@@ -95,13 +81,13 @@ export default function Udhaar({ mid, shop, lang, back }) {
     const paise = toPaise(act.amount)
     if (!paise) return setErr(t.bad)
     run(async () => {
-      await api('/entries', { mid, customer_id: act.id, type: act.type, amount_paise: paise, request_id: act.requestId }, lang)
+      await api('/entries', { customer_id: act.id, type: act.type, amount_paise: paise, request_id: act.requestId }, lang)
       setAct(null); setHist(null); setDraft(null)
     })
   }
-  const remind = (c) => run(async () => setDraft({ id: c.id, ...(await api(`/customers/${c.id}/reminder`, { mid, lang, shop_name: shop }, lang)) }))
-  const history = (id) => run(async () => setHist(hist?.id === id ? null : await api(`/customers/${id}?mid=${encodeURIComponent(mid)}`, undefined, lang)))
-  const undo = (entry, id) => run(async () => { await api(`/entries/${entry}/void?mid=${encodeURIComponent(mid)}`, {}, lang); setHist(await api(`/customers/${id}?mid=${encodeURIComponent(mid)}`, undefined, lang)) })
+  const remind = (c) => run(async () => setDraft({ id: c.id, ...(await api(`/customers/${c.id}/reminder`, { lang }, lang)) }))
+  const history = (id) => run(async () => setHist(hist?.id === id ? null : await api(`/customers/${id}`, undefined, lang)))
+  const undo = (entry, id) => run(async () => { await api(`/entries/${entry}/void`, {}, lang); setHist(await api(`/customers/${id}`, undefined, lang)) })
 
   const closeAdd = () => { setAdding(false); setErr('') }
   const closeAct = () => { setAct(null); setErr('') }
@@ -115,7 +101,7 @@ export default function Udhaar({ mid, shop, lang, back }) {
         <b>{t.title}</b>
         <span style={{ width: 22 }} />
       </div>
-      {down ? (
+      {out ? null : down ? (
         <div className="card center-card"><div className="muted">{t.off}</div><button className="cta" onClick={load}>{t.retry}</button></div>
       ) : !data ? null : (
         <>

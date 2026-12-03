@@ -15,14 +15,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 import advisor
+import assist
+import auth
 import conversation
 import dataset_loader as dl
+import events
 import facts
 import khata
 import payments
 import pipeline
 import proactive
 import router
+import shop
 import triage
 import udhaar
 import upstream
@@ -55,6 +59,20 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Merchant AI Buddy (A2A Orchestrator)", version="2.0.0", lifespan=lifespan)
+# Every route needs a logged-in merchant, except health and the login routes themselves. Registered before
+# CORS so that CORS wraps it and the browser can read the 401. BUDDY_REQUIRE_LOGIN=0 is for local test runs.
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if (os.getenv("BUDDY_REQUIRE_LOGIN", "1") != "0" and request.method != "OPTIONS"
+            and path not in ("/health", "/a2a/event") and not path.startswith("/merchant/auth/")):
+        try:
+            auth.current_merchant(request.headers.get("authorization"))
+        except HTTPException as exc:
+            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -62,6 +80,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(auth.router)
+app.include_router(shop.router)
+app.include_router(assist.router)
+app.include_router(events.router)  # /a2a/event proves itself with a signature instead of a session
 app.include_router(udhaar.router)  # the merchant's own credit book (SQLite); /reset never touches it
 
 

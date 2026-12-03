@@ -7,7 +7,12 @@ import { SCENARIOS, runScenario, routeText, initLedger, applyEffects, liveOk, sa
 import Buddy from './Buddy.jsx'
 import { loadLang, saveLang, t as tr } from './i18n.js'
 import { buildAlerts } from './alerts.js'
-import Udhaar, { UdhaarCard } from './Udhaar.jsx'
+import { AUTH_EVENT, Login, getToken, logout } from './auth.jsx'
+import { UrgentAlerts, downloadRecords, exportLabel } from './Shop.jsx'
+import { NotifyButton, useUrgentNotices, Simulator } from './Assist.jsx'
+import { authed } from './auth.jsx'
+import { downloadTally } from './Connect.jsx'
+import WaShowcase from './WaShowcase.jsx'
 import Center, { AgentStage, Replays } from './Center.jsx'
 import Right from './Right.jsx'
 import { checkServices, getLedger, resetLive, getStrategyMemory, transcribe, getPaymentWatch, getFollowups } from './api.js'
@@ -126,6 +131,8 @@ function Attention({ m, L, lang, onAlert, onUpload }) {
 }
 
 function Home({ d, go, m, L, lang, onAlert, onUpload }) {
+  const [me, setMe] = useState(null) // the logged-in shop; the sample records below are not theirs
+  useEffect(() => { authed('/merchant/auth/me', undefined, lang).then(setMe).catch(() => {}) }, [])
   const [hide, setHide] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [seen, setSeen] = useState(0)
@@ -165,12 +172,12 @@ function Home({ d, go, m, L, lang, onAlert, onUpload }) {
       )}
       <div className="greet">
         <MerchantLogo d={d} size={48} />
-        <div><div className="m-name">{d.merchant}</div><div className="muted sm">Business Owner · {d.mid}</div></div>
+        <div><div className="m-name">{me?.shop_name || d.merchant}</div><div className="muted sm">Business Owner · {me ? `+91 ${me.phone}` : d.mid}</div></div>
       </div>
 
-      <UdhaarCard mid={d.mid} lang={lang} onOpen={() => go('udhaar')} />
 
       <Attention m={m} L={L} lang={lang} onAlert={onAlert} onUpload={onUpload} />
+      <UrgentAlerts lang={lang} go={go} />
 
       <div className="promos">
         <div className="promo-card navy" onClick={() => go('settlements')}>
@@ -329,7 +336,7 @@ function Soundbox({ back }) {
 }
 
 /* ---------------- Loans ---------------- */
-function Loans({ d }) {
+function Loans({ d, lang }) {
   const l = d.loan
   const pct = Math.round(((l.principal - l.balance) / l.principal) * 100)
   return (
@@ -346,22 +353,33 @@ function Loans({ d }) {
         <div className="row between line"><span>Next deduction</span><b>{l.next}</b></div>
         <div className="row between line"><span>Deducted from</span><b>Bank account (eNACH)</b></div>
       </div>
-      {l.history && (
-        <div className="card">
-          <b>Last 7 EDIs</b>
-          <div className="edi-h">
-            {l.history.map((h) => (
-              <span key={h.date} className={`st ${h.status === 'SUCCESS' ? 'ok' : h.status.startsWith('BOUNCE') || h.status === 'FAILED' ? 'warn' : 'info'}`} title={h.status}>{h.date.slice(5)}</span>
+      {l.history && (() => {
+        const hi = lang === 'hi'
+        const days = [...l.history].reverse() // newest first
+        const failed = (h) => h.status === 'FAILED' || h.status.startsWith('BOUNCE')
+        const word = (h) => (h.status === 'SUCCESS' ? (hi ? 'कट गई' : 'Paid') : failed(h) ? (hi ? 'नहीं कटी' : 'Not paid') : (hi ? 'बाकी' : 'Pending'))
+        const day = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+        const paid = days.filter((h) => h.status === 'SUCCESS').length
+        const missed = days.filter(failed).length
+        return (
+          <div className="card">
+            <b>{hi ? `पिछले ${days.length} दिन की किस्त` : `Your last ${days.length} loan payments`}</b>
+            <div className="muted sm">{hi ? `${inr(l.edi)} रोज़ · ${paid} कटीं${missed ? `, ${missed} नहीं कटी` : ''}` : `${inr(l.edi)} a day · ${paid} paid${missed ? `, ${missed} not paid` : ''}`}</div>
+            {days.map((h) => (
+              <div key={h.date} className="row between line">
+                <span>{day(h.date)}</span>
+                <span className={`st ${h.status === 'SUCCESS' ? 'ok' : failed(h) ? 'warn' : 'info'}`}>{word(h)}</span>
+              </div>
             ))}
           </div>
-        </div>
-      )}
+        )
+      })()}
     </div>
   )
 }
 
 /* ---------------- Account ---------------- */
-function Account({ d }) {
+function Account({ d, lang, go }) {
   const rows = [
     ['Business profile', d.merchant], ['Merchant ID', d.mid], ['Bank account', 'HDFC ••4821'],
     ['GST number', '07AABCS1429B1Z5'], ['Language', 'English'], ['Help & Support', ''],
@@ -375,6 +393,9 @@ function Account({ d }) {
           <div key={a} className="row between line"><span>{a}</span><span className="muted">{b} <I.Chev size={14} /></span></div>
         ))}
       </div>
+      <NotifyButton lang={lang} />
+      <Simulator lang={lang} />
+      <div className="ud-add"><button className="cta" onClick={() => downloadRecords().catch((e) => window.alert(e.message))}>{exportLabel(lang)}</button><button className="ud-switch" onClick={() => downloadTally().catch((e) => window.alert(e.message))}>{lang === 'hi' ? 'Tally फ़ाइल डाउनलोड करें' : 'Download Tally file'}</button><button className="ud-switch" onClick={() => logout(lang)}>{lang === 'hi' ? 'लॉग आउट' : 'Log out'}</button></div>
     </div>
   )
 }
@@ -434,7 +455,7 @@ const welcome = (m) => [{ who: 'ai', text: `Namaste ${m.profile.owner.split(' ')
 
 const LIVE_MERCHANT = 'sharma_electronics' // real backends only know PAYTM_MERCH_8821
 
-export default function App() {
+function App() {
   const [mkey, setMkey] = useState(DEFAULT_MERCHANT)
   const m = MERCHANTS[mkey]
   const [tab, setTab] = useState('home')
@@ -607,6 +628,8 @@ export default function App() {
   }
 
   const onPreset = (id) => start(SCENARIOS.find((s) => s.id === id))
+  useUrgentNotices(lang)
+  // The app's Buddy handles Paytm problems only; the shop's own work happens on WhatsApp.
   const onText = (text) => {
     // Live: the real router (Sarvam LLM + rules on 8003) classifies everything said or typed, and asks back when it
     // doesn't understand. The local keyword matcher used to hijack phrases here (anything with "screenshot"
@@ -664,13 +687,12 @@ export default function App() {
     refunds: <Refunds d={d} back={back} />,
     offers: <Offers back={back} />,
     qr: <QR d={d} back={back} />,
-    udhaar: <Udhaar mid={d.mid} shop={d.merchant} lang={lang} back={back} />,
   }
   const tabs = {
     home: <Home d={d} go={go} m={m} L={ledger} lang={lang} onAlert={(id) => onPreset(id)} onUpload={onUpload} />,
     settlements: <Settlement d={d} />,
-    loans: <Loans d={d} />,
-    account: <Account d={d} />,
+    loans: <Loans d={d} lang={lang} />,
+    account: <Account d={d} lang={lang} go={go} />,
     buddy: <Buddy onGo={go} m={m} L={ledger} chat={chat} busy={busy} mode={mode} onPreset={onPreset} onText={onText} onUpload={onUpload} onConfirm={onConfirm} onAudio={onAudio} run={run} reveal={reveal} onTheme={setDark} speak={speak} setSpeak={setSpeak} lang={lang} setLang={setLang} />,
   }
   const body = (sub && subs[sub]) || tabs[tab]
@@ -720,8 +742,36 @@ export default function App() {
           </div>
         </section>
         <AgentStage run={run} reveal={reveal} />
-        <div className="cc-replay"><Replays m={m} /></div>
+        <div className="cc-replay"><Replays m={m} /><WaShowcase lang={lang} StatusBar={StatusBar} /></div>
       </main>
     </div>
+  )
+}
+
+// No session, no app: the login screen is all there is until the merchant signs in.
+export default function Root() {
+  const [token, setTok] = useState(getToken)
+  const [lang, setLang] = useState(loadLang)
+  useEffect(() => {
+    const sync = () => { setTok(getToken()); setLang(loadLang()) }
+    window.addEventListener(AUTH_EVENT, sync)
+    return () => window.removeEventListener(AUTH_EVENT, sync)
+  }, [])
+  if (token) return <App />
+  const pick = (l) => { setLang(l); saveLang(l) }
+  return (
+    <main className="lg-page">
+      <section className="col left">
+        <div className="phone">
+          <div className="content">
+            <div className="lg-lang">
+              <button aria-pressed={lang === 'hi'} onClick={() => pick('hi')}>हिंदी</button>
+              <button aria-pressed={lang === 'en'} onClick={() => pick('en')}>EN</button>
+            </div>
+            <Login lang={lang} onDone={() => {}} />
+          </div>
+        </div>
+      </section>
+    </main>
   )
 }

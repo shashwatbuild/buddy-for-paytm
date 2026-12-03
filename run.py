@@ -354,6 +354,7 @@ def cmd_smoke(args) -> int:
     build_frontend()
     check_ports([p for _, p, _, _ in SERVICES] + [port])
     extra = {} if args.live else {"SARVAM_MODE": "mock"}
+    extra["BUDDY_REQUIRE_LOGIN"] = "0"  # automated run on 127.0.0.1 only
     say("run", "Sarvam: " + ("LIVE (uses your key)" if args.live else "mock (add --live to use your key)"))
     stack = Stack()
     env = service_env(extra)
@@ -420,7 +421,7 @@ def cmd_eval(_args) -> int:
     """Starts the three services (live Sarvam from .env), runs services/merchant_agent/eval_live.py, stops them."""
     check_ports([p for _, p, _, _ in SERVICES])
     stack = Stack()
-    if not start_services(stack, "127.0.0.1", service_env()):
+    if not start_services(stack, "127.0.0.1", service_env({"BUDDY_REQUIRE_LOGIN": "0"})):
         stack.stop()
         return 1
     if sarvam_status()[1].startswith("LIVE") is False:
