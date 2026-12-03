@@ -8,6 +8,10 @@
 
 **26 everyday shop problems. One Buddy.** Ask in Hindi or English, by voice or text.
 
+<a href="https://buddy-merchant.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Try_it_live-buddy--merchant.vercel.app-17864a?style=for-the-badge" alt="Try Buddy live" height="40"></a>
+
+<sub>Open demo with a sample shop, shared by all visitors. The first visit can take a few seconds.</sub>
+
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
 ![Sarvam](https://img.shields.io/badge/Voice-Sarvam_AI-f97316)
@@ -206,6 +210,11 @@ shown together, labelled per service. **Ctrl+C stops everything and frees the po
 - `REPLY_LLM=1` in `.env` lets Sarvam's LLM phrase the replies (default: tested templates, which are exact and faster).
 
 ## ☁️ Deploy
+The live demo runs on Vercel from the root `Dockerfile` (`vercel deploy --prod`) with `PORT=8080`, `BUDDY_DEMO=1`,
+`BUDDY_SIMULATOR=1`, `UDHAAR_DB=/tmp/buddy.db`, `REPLY_LLM=0`, the Sarvam settings and `SARVAM_API_KEY`.
+`BUDDY_DEMO=1` removes the login and shares one sample shop; never set it for a real shop.
+
+Other options:
 One Railway service from the root `Dockerfile`, no Vercel needed. See [deploy/README.md](deploy/README.md).
 
 ---
