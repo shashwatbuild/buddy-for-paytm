@@ -1,4 +1,10 @@
-# Paytm × Sarvam: AI Teammate for Paytm merchants
+# Buddy for Paytm
+
+An AI teammate for merchants: Buddy, on the merchant's side, works with Paytm-side agents (agent to agent) to explain and fix everyday problems. Built for the Paytm × Sarvam hackathon (Track 3).
+
+> **Prototype, not an official product.** This is a hackathon project. It is not affiliated with or endorsed by Paytm or Sarvam; their names and logos belong to their owners. All merchant data is for demo use.
+
+**Team project:** built together by a hackathon team. See the commit history for each person's work.
 
 | Port | Service | Owner |
 |---|---|---|
