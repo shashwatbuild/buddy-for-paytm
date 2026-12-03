@@ -119,9 +119,29 @@ flowchart LR
     V["🎙️ Sarvam voice"] <--> B
 ```
 
-<img src="media/agents-app.jpg" alt="In the app: Merchant Buddy takes consent, then talks to Paytm's agent and its specialists">
+### 🤖 The agent mesh
+<img src="media/how-mesh.jpg" alt="Merchant Buddy, intent and consent agents on the merchant side; the Paytm agent and its specialists on the other">
 
-<img src="media/agents-whatsapp.jpg" alt="On WhatsApp: one Buddy connected to Tally, Shiprocket, payments, warehouse, support and ads">
+### 🔍 How a problem is detected
+Known phrases, then Sarvam's LLM, then a close match, then keyword rules. Amounts, UTRs and order ids are read with patterns.
+
+<img src="media/how-detect.jpg" alt="Four levels of intent detection and the resulting intent">
+
+### 🔁 How the two agents talk (A2A)
+`POST /a2a/dispatch` with a consent token. The Paytm side checks the request, then runs its four sub-agents in order. The sub-agents are rule-based, so money decisions are repeatable.
+
+<img src="media/how-a2a.jpg" alt="Request envelope from Merchant Buddy, four checks and four sub-agents on the Paytm side">
+
+### 🔔 The Paytm agent speaks first
+It watches its ledger and sends a signed alert (HMAC-SHA256) when it finds a chargeback, a bounced EDI or a short settlement. Nothing is acted on without the merchant's yes.
+
+<img src="media/how-alert.jpg" alt="Paytm agent detects a problem and Buddy shows it on the home screen">
+
+### ⚙️ One question, end to end
+<img src="media/how-backend.jpg" alt="Voice to text, Buddy, Paytm agent, text to voice and the answer on screen">
+
+### 💬 WhatsApp tools (concept)
+<img src="media/agents-whatsapp.jpg" alt="Buddy connected to Tally, Shiprocket, payments, warehouse, support and ads">
 
 ## 🛠️ Built with
 
