@@ -15,7 +15,7 @@
 
 [🎬 Watch the video](#-watch-the-story) · [🧩 Problems and solutions](#-26-problems-26-solutions) · [🧠 How it works](#-how-it-works) · [🚀 Run it](#-run-it)
 
-<img src="media/fake-payment.gif" width="800" alt="Sharma ji catches a fake payment screenshot with Buddy">
+<img src="media/showcase.gif" width="900" alt="Sharma ji asks about money, a fake screenshot, udhaar, a missing TV and more; Buddy answers each one">
 
 </div>
 
