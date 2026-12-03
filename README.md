@@ -103,7 +103,7 @@ About 6½ minutes · Hinglish · all 26 problems with app screens · [download t
 | 23 | 🧾 Accounts and GST | Tally sync status and a file for the CA | 🧪 |
 | 24 | 💰 Today's collections | By type, pending and doubtful | 🧪 |
 | 25 | 🎧 Too many customer questions | Answers common ones, passes on the rest | 🧪 |
-| 26 | 🎤 "Handle today's work" | One voice note, one approval | 🧪 |
+| 26 | 🎤 "Prepare today's work" | Drafts the day's jobs; you approve | 🧪 |
 
 <img src="media/wa-growth.jpg" alt="Shipping, ads, Tally and customer support">
 
@@ -157,7 +157,7 @@ To fill an account with the Sharma Electronics sample shop (it deletes that acco
 The daily views for shipping, marketing and catalog are hardcoded examples, as are the notes, "reminder sent"
 and "recovered this month" in the udhaar view.
 
-"Aaj ka kaam sambhal lo", the Tally, customer support and payments views, the task counter and the tool hub
+"Prepare today's work", the Tally, customer support and payments views, the task counter and the tool hub
 are scripted examples. Only "Download Tally file" in that view produces a real file, from the shop's records.
 
 Settlement, loan and payment screens use sample data. The Tally file has not been verified by importing it into Tally.

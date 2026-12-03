@@ -19,18 +19,18 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Which tiles of the hub each job lights up
 const TILES = { summary: [], buddy: [], stock: ['stock'], reorder: ['stock'], inventory: ['stock'], ask: ['stock'], udhaar: ['payments'], payments: ['payments'], ship: ['ship'], ads: ['meta', 'google'], catalog: ['catalog'], tally: ['tally'], support: ['support'] }
-// "Aaj ka kaam sambhal lo": the day from the demo video (example numbers)
+// "Prepare today's work": the day from the demo video (example numbers)
 const DAY = [
-  ['tally', 7, 'Invoices synced to Tally', 'बिल Tally में जोड़े'],
-  ['ship', 12, '12 orders shipped via Shiprocket', 'Shiprocket से 12 ऑर्डर भेजे'],
+  ['tally', 7, 'Invoices ready for Tally', 'बिल Tally के लिए तैयार'],
+  ['ship', 12, '12 orders ready to ship', '12 ऑर्डर भेजने को तैयार'],
   ['stock', 1, 'Low stock: reorder drafted', 'कम स्टॉक: ऑर्डर तैयार'],
-  ['support', 24, '38 customer queries answered in Hindi', '38 ग्राहकों को हिंदी में जवाब'],
-  ['meta', 1, 'Diwali ad ready: ₹2,000 budget', 'दिवाली विज्ञापन तैयार: ₹2,000'],
+  ['support', 24, '38 customer replies drafted', '38 ग्राहक जवाब तैयार'],
+  ['meta', 1, 'Diwali ad drafted: ₹2,000 budget', 'दिवाली विज्ञापन तैयार: ₹2,000'],
   ['payments', 2, 'Udhaar reminders drafted', 'उधार रिमाइंडर तैयार'],
 ]
 
 const ASKS = [
-  ['day', "Handle today's work", 'आज का काम संभाल लो'],
+  ['day', "Prepare today's work", 'आज का काम तैयार करो'],
   ['summary', "Today's summary", 'आज का हिसाब'],
   ['udhaar', 'Who owes me money?', 'उधार कितना है'],
   ['inventory', 'Show my stock', 'स्टॉक दिखाओ'],
@@ -46,7 +46,7 @@ const ASKS = [
 const CHIP = { day: 'bell', tally: 'receipt', support: 'chat', payments: 'in', inventory: 'box', summary: 'sales', udhaar: 'due', stock: 'box', ship: 'truck', ads: 'mega', catalog: 'tag' }
 
 // Which agent a typed message is for. null = a Paytm problem, which belongs to Buddy in the app.
-const route = (t) => (/sambhal|aaj ka kaam|today'?s work|काम संभाल/i.test(t) ? 'day' : /tally|invoice|टैली/i.test(t) ? 'tally' : /support|queries|ग्राहक/i.test(t) ? 'support' : /\bupi\b|payments?\b|पेमेंट/i.test(t) && !/settlement|refund|utr|chargeback/i.test(t) ? 'payments' : /\bwhy\b|\bkyu?n?\b|क्यों|kahan ga|कहाँ ग|instead|history|when .*sold/i.test(t) && !/settlement|सेटलमेंट|edi|refund|chargeback|utr/i.test(t) ? 'ask'
+const route = (t) => (/sambhal|taiyaar|aaj ka kaam|today'?s work|काम (संभाल|तैयार)/i.test(t) ? 'day' : /tally|invoice|टैली/i.test(t) ? 'tally' : /support|queries|ग्राहक/i.test(t) ? 'support' : /\bupi\b|payments?\b|पेमेंट/i.test(t) && !/settlement|refund|utr|chargeback/i.test(t) ? 'payments' : /\bwhy\b|\bkyu?n?\b|क्यों|kahan ga|कहाँ ग|instead|history|when .*sold/i.test(t) && !/settlement|सेटलमेंट|edi|refund|chargeback|utr/i.test(t) ? 'ask'
   : /inventory|stock (dikhao|list|batao)|show (my )?stock|^stock\??$|इन्वेंटरी|स्टॉक (दिखाओ|बताओ)/i.test(t) ? 'inventory' : /settlement|सेटलमेंट|edi|refund|रिफंड|chargeback|soundbox|साउंडबॉक्स|utr/i.test(t) ? null
   : /udhaar|udhar|उधार|owes?\b|mile|मिले|\bko\b.*\d|को.*\d/i.test(t) ? 'udhaar' : /hisaab|summary|हिसाब|सार/i.test(t) ? 'summary'
   : /ship|parcel|पार्सल|pickup/i.test(t) ? 'ship' : /\bads?\b|diwali|offer|विज्ञापन|दिवाली/i.test(t) ? 'ads' : /catalog|price list|कैटलॉग/i.test(t) ? 'catalog'
@@ -150,7 +150,7 @@ export default function WaShowcase({ lang, StatusBar }) {
       seen.push(tool); setDone([...seen]); log(tool, n, hi ? h : en)
     }
     setActive([])
-    add({ who: 'buddy', text: hi ? 'आज: ₹48,200 की बिक्री · 12 ऑर्डर भेजे · विज्ञापन से 3 नए ग्राहक।\nकल का स्टॉक ऑर्डर तैयार है, मंज़ूर करें?' : 'Today: ₹48,200 sales · 12 orders shipped · 3 new customers from ads.\nTomorrow’s stock order is ready. Approve it?', action: { label: hi ? 'मंज़ूर करें ✓' : 'Approve ✓', agent: 'stock', done: hi ? 'सप्लायर को ऑर्डर भेज दिया' : 'Order sent to your supplier' } })
+    add({ who: 'buddy', text: hi ? 'आज: ₹48,200 की बिक्री · 12 ऑर्डर भेजने को तैयार · 38 जवाब तैयार।\nआपकी मंज़ूरी के बिना कुछ नहीं भेजा। कल का स्टॉक ऑर्डर मंज़ूर करें?' : 'Today: ₹48,200 sales · 12 orders ready to ship · 38 replies drafted.\nNothing is sent without your yes. Approve tomorrow’s stock order?', action: { label: hi ? 'मंज़ूर करें ✓' : 'Approve ✓', agent: 'stock', done: hi ? 'सप्लायर को ऑर्डर भेज दिया' : 'Order sent to your supplier' } })
     setBusy(false)
   }
 
