@@ -1868,3 +1868,17 @@ button,label,.az-eyebrow{text-transform:none!important}
   .hdr b{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--navy)}
   .hdr > span:empty{display:none}
 }
+
+/* Udhaar: built from the app's own card, line, pill and sheet styles; only layout glue here */
+.ud-card{width:calc(100% - 32px);border:0;text-align:left;font:inherit;cursor:pointer;gap:12px}
+.ud-card span span,.ud-line span span{display:block;margin-top:3px}
+.ud-card>span{display:block}
+.ud-line{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;gap:12px}
+.ud-line>span{display:block;min-width:0}
+.ud-draft{margin-top:10px;display:flex;flex-direction:column;gap:10px}.ud-draft .cta{text-align:center;text-decoration:none}
+.ud-hist{padding-top:10px;gap:10px}.ud-hist .pill-btn{margin-left:10px}
+.ud-add{display:flex;flex-direction:column;margin:14px 16px 20px}
+.ud-form{display:flex;flex-direction:column;gap:10px}
+.ud-form input{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1px solid #e0ebf7;background:#f3f8fd;width:100%;box-sizing:border-box}
+.attach-sheet.ud-veil .as-card .cta{width:100%;background:var(--navy);color:#fff;border-radius:14px;padding:13px;font-size:16px}
+.ud-err{margin:10px 16px 0;color:#b42318;font-size:14px;font-weight:600}.ud-form .ud-err{margin:0}

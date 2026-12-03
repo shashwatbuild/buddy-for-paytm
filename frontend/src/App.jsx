@@ -7,6 +7,7 @@ import { SCENARIOS, runScenario, routeText, initLedger, applyEffects, liveOk, sa
 import Buddy from './Buddy.jsx'
 import { loadLang, saveLang, t as tr } from './i18n.js'
 import { buildAlerts } from './alerts.js'
+import Udhaar, { UdhaarCard } from './Udhaar.jsx'
 import Center, { AgentStage, Replays } from './Center.jsx'
 import Right from './Right.jsx'
 import { checkServices, getLedger, resetLive, getStrategyMemory, transcribe, getPaymentWatch, getFollowups } from './api.js'
@@ -166,6 +167,8 @@ function Home({ d, go, m, L, lang, onAlert, onUpload }) {
         <MerchantLogo d={d} size={48} />
         <div><div className="m-name">{d.merchant}</div><div className="muted sm">Business Owner · {d.mid}</div></div>
       </div>
+
+      <UdhaarCard mid={d.mid} lang={lang} onOpen={() => go('udhaar')} />
 
       <Attention m={m} L={L} lang={lang} onAlert={onAlert} onUpload={onUpload} />
 
@@ -661,6 +664,7 @@ export default function App() {
     refunds: <Refunds d={d} back={back} />,
     offers: <Offers back={back} />,
     qr: <QR d={d} back={back} />,
+    udhaar: <Udhaar mid={d.mid} shop={d.merchant} lang={lang} back={back} />,
   }
   const tabs = {
     home: <Home d={d} go={go} m={m} L={ledger} lang={lang} onAlert={(id) => onPreset(id)} onUpload={onUpload} />,

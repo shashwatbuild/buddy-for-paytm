@@ -24,6 +24,7 @@ import pipeline
 import proactive
 import router
 import triage
+import udhaar
 import upstream
 from schemas import (DEFAULT_MID, ConfirmDisputeRequest, ConfirmEdiPauseRequest, EventsResponse, MerchantResponse,
                      ProactiveRequest, QueryRequest)
@@ -61,6 +62,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(udhaar.router)  # the merchant's own credit book (SQLite); /reset never touches it
 
 
 @app.exception_handler(Exception)
