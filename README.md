@@ -38,10 +38,12 @@ Sharma ji runs an electronics shop. He sold **₹1,00,000**, but only **₹95,84
 
 <div align="center">
 
-<a href="media/buddy-demo.mp4"><img src="media/video-cover.jpg" width="720" alt="Watch: where did 4,160 rupees go?"></a>
+<a href="https://youtu.be/Suw6IawOaE4"><img src="media/video-cover.jpg" width="720" alt="Watch: where did 4,160 rupees go?"></a>
 
-**▶️ [Play the full video](media/buddy-demo.mp4)** · 6 minutes · Hinglish · all 26 problems with live app screens
-<sub>Narration uses AI-generated voices. YouTube link coming later.</sub>
+<a href="https://youtu.be/Suw6IawOaE4"><img src="https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch on YouTube" height="40"></a>
+
+6 minutes · Hinglish · all 26 problems with app screens · [download the file](media/buddy-demo.mp4)
+<sub>Narration uses AI-generated voices.</sub>
 
 </div>
 
