@@ -337,7 +337,7 @@ def history_answer(text: str, m: dict[str, str], hi: bool) -> Optional[dict[str,
     lost = sum(r["qty"] for r in rows if r["type"] == "less")
     if sold:
         last = sold[0]
-        detail = (f"{last['qty']} {last['when']} को बिका।" if hi else f"{last['qty']} was sold on {last['when']}.")
+        detail = (f"{last['when']} को {last['qty']} बिका।" if hi else f"{last['qty']} was sold on {last['when']}.")
     elif lost:
         detail = f"{lost} खराब या गुम दर्ज हैं।" if hi else f"{lost} recorded as damaged or missing."
     else:

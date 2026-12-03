@@ -17,3 +17,6 @@ __pycache__/
 
 # local merchant records
 services/merchant_agent/data/
+
+# generated demo video and its working files
+video/

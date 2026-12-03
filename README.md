@@ -1,12 +1,123 @@
+<div align="center">
+
+<img src="frontend/public/brand/icon-192.png" width="96" alt="Buddy logo">
+
 # Buddy for Paytm
 
-An AI teammate for merchants: Buddy, on the merchant's side, works with Paytm-side agents (agent to agent) to explain and fix everyday problems. Built for the Paytm × Sarvam hackathon (Track 3).
+### 🤝 An AI teammate for shopkeepers
 
-> **Prototype, not an official product.** This is a hackathon project. It is not affiliated with or endorsed by Paytm or Sarvam; their names and logos belong to their owners. All merchant data is for demo use.
+**26 everyday shop problems. One Buddy.** Ask in Hindi or English, by voice or text.
 
-**Team project:** built together by a hackathon team. See the commit history for each person's work.
+![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![Sarvam](https://img.shields.io/badge/Voice-Sarvam_AI-f97316)
+![Status](https://img.shields.io/badge/Status-Prototype-f59e0b)
 
-## What is simulated
+[🎬 Watch the video](#-watch-the-story) · [🧩 Problems and solutions](#-26-problems-26-solutions) · [🧠 How it works](#-how-it-works) · [🚀 Run it](#-run-it)
+
+<img src="media/preview.gif" width="800" alt="Sharma ji catches a fake payment screenshot with Buddy">
+
+</div>
+
+> ⚠️ **Prototype, not an official product.** It started as a Paytm × Sarvam hackathon project (Track 3). It is not affiliated with or endorsed by Paytm, Sarvam, WhatsApp, Meta, Google, Tally or Shiprocket; their names and logos belong to their owners. All data shown is sample data.
+
+## 😟 The problem
+
+Sharma ji runs an electronics shop. He sold **₹1,00,000**, but only **₹95,840** reached the bank. Then a customer shows a payment screenshot, a loan instalment bounces, a TV goes missing and parcels get stuck. Each answer sits in a different app, and he has no time to look.
+
+## 💡 The solution
+
+| | |
+|---|---|
+| 📱 **Buddy in the Paytm app** | Money, payment and loan problems: it explains, then fixes or raises a ticket |
+| 💬 **Buddy on WhatsApp** | The shop's own work: udhaar, stock, orders, shipping, ads, accounts |
+| 🔔 **Speaks first** | Warns about a chargeback or a cash shortfall before he asks |
+| ✋ **You stay in charge** | Asks before it acts; large refunds go to a person |
+
+## 🎬 Watch the story
+
+<div align="center">
+
+<a href="media/buddy-demo.mp4"><img src="media/video-cover.jpg" width="720" alt="Watch: where did 4,160 rupees go?"></a>
+
+**▶️ [Play the full video](media/buddy-demo.mp4)** · 6 minutes · Hinglish · all 26 problems with live app screens
+<sub>Narration uses AI-generated voices. YouTube link coming later.</sub>
+
+</div>
+
+## 🧩 26 problems, 26 solutions
+
+✅ works in the prototype on sample data or the shop's records  ·  🧪 concept, scripted example
+
+### 📱 In the Paytm app
+
+<img src="media/app-money.jpg" alt="Payout deductions, fake screenshot, failed EDI and duplicate charge">
+
+| # | 😟 Problem | 💡 What Buddy does | |
+|--:|---|---|:-:|
+| 1 | 💸 Bank got ₹4,160 less than the sale | Shows every deduction, line by line | ✅ |
+| 2 | 🏦 "Is my settlement on hold?" | Checks bank status and says what is held | ✅ |
+| 3 | 🔊 Soundbox returned, rent still charged | Books pickup, raises a ticket, stops rent | ✅ |
+| 4 | ⏳ Customer paid, money not visible | Checks the UTR; says wait before giving goods | ✅ |
+| 5 | 💳 Customer charged twice | Finds both and starts the refund | ✅ |
+| 6 | 🕵️ Payment screenshot looks doubtful | Checks the ledger and warns | ✅ |
+| 7 | ↩️ Large refund | Above the safe limit, sends it to a person | ✅ |
+| 8 | 📅 Loan instalment failed | Explains it is not a default; 1-tap UPI link | ✅ |
+| 9 | 📄 Loan closure letter (NOC) | Shows balance, charge and NOC date | ✅ |
+| 10 | 📉 Sales are falling | Reads 6 months and suggests what to stock | ✅ |
+| 11 | 🛡️ Chargeback arrives | Alerts first, prepares delivery proof | ✅ |
+| 12 | ⚠️ Cash will fall short tomorrow | Alerts first, offers a 2-day EDI pause | ✅ |
+| 13 | 📦 Send the delivery proof | One "yes", and the held money is released | ✅ |
+| 14 | 🔁 Change bank account | Sends a secure link | ✅ |
+| 15 | 🔇 Soundbox not speaking | Raises a ticket with details filled in | ✅ |
+
+<img src="media/app-alerts.jpg" alt="Chargeback alert, cash shortfall alert, falling sales and Soundbox fault">
+
+### 💬 On WhatsApp
+
+<img src="media/wa-shop.jpg" alt="Udhaar, missing stock, supplier order and current stock">
+
+| # | 😟 Problem | 💡 What Buddy does | |
+|--:|---|---|:-:|
+| 16 | 📒 Who owes me money? | Totals, oldest first, reminder drafts | ✅ |
+| 17 | 📦 What is in stock? | Group-wise stock with low items | ✅ |
+| 18 | 📺 6 TVs came, only 5 here | Shows when the sixth one was sold | ✅ |
+| 19 | 🛒 What to reorder? | Drafts the supplier order to edit and approve | ✅ |
+| 20 | 🚚 Parcels to send, one stuck | Pickups, delays, returns, cash on delivery | 🧪 |
+| 21 | 🪔 Need more customers for Diwali | Drafts an ad; no spend without a yes | 🧪 |
+| 22 | 🛍️ Is my catalog up to date? | Price list, views and what to fix | 🧪 |
+| 23 | 🧾 Accounts and GST | Tally sync status and a file for the CA | 🧪 |
+| 24 | 💰 Today's collections | By type, pending and doubtful | 🧪 |
+| 25 | 🎧 Too many customer questions | Answers common ones, passes on the rest | 🧪 |
+| 26 | 🎤 "Handle today's work" | One voice note, one approval | 🧪 |
+
+<img src="media/wa-growth.jpg" alt="Shipping, ads, Tally and customer support">
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    S(["🧑‍💼 Shopkeeper<br/>voice or text"]) --> B["🤝 Merchant Buddy"]
+    B --> C{"🔐 Consent"}
+    C -- agent to agent --> P["Paytm-side agent"]
+    P --> D["📊 Data"] & R["🛡️ Risk"] & F["🔧 Fix"] & L["📒 Ledger"]
+    B --> W["💬 Shop work<br/>udhaar · stock · orders"]
+    V["🎙️ Sarvam voice"] <--> B
+```
+
+<img src="media/agent-mesh.jpg" alt="Agent mesh in the app and the WhatsApp tool hub">
+
+## 🛠️ Built with
+
+**React + Vite** · **FastAPI** · **Sarvam AI** (speech and language) · **SQLite** · **agent-to-agent** hand-offs with consent
+
+## 🔎 What is real and what is simulated
+
+Login, udhaar, stock, expiry, bills and the problem flows run for real on sample data. Nothing is sent to WhatsApp, no money moves and no partner service is connected.
+
+<details>
+<summary><b>Full list of what is simulated</b></summary>
+
 
 This is a working prototype. These screens look and behave like the finished product, but have **no real account
 or service behind them**. They appear only when `BUDDY_SIMULATOR=1`; leave it empty for real shops.
@@ -35,6 +146,10 @@ are scripted examples. Only "Download Tally file" in that view produces a real f
 
 Settlement, loan and payment screens use sample data. The Tally file has not been verified by importing it into Tally.
 
+</details>
+
+## 🗂️ Services
+
 | Port | Service |
 |---|---|
 | 8001 | `services/sarvam_service`: Sarvam STT / TTS / LLM / document vision |
@@ -44,7 +159,7 @@ Settlement, loan and payment screens use sample data. The Tally file has not bee
 
 Data lives in `data/seed`. Optional persistence is in `supabase/`.
 
-## Run everything with one command
+## 🚀 Run it
 Needs **Python 3.10+** (3.11 preferred) and **Node 20+**.
 
 ```bash
@@ -64,19 +179,23 @@ shown together, labelled per service. **Ctrl+C stops everything and frees the po
 | `python run.py stop` | Frees ports 3000, 8001–8003, 8080 if something was left running |
 | `python run.py setup` | Reinstall dependencies (done automatically when the requirements change) |
 
-## Manual test (5 minutes)
+## 🧪 Try it in 5 minutes
 1. `python run.py`, then open http://localhost:3000. The header should say **Live services**.
 2. Press **▶ Play guided demo**: settlement → chargeback PoD → fake screenshot → cashflow alert.
 3. Tap **"हाँ, EDI 2 दिन रोक दो"**. The ledger on the right should show Loan EDI **PAUSED** and chargeback #9981 **RELEASED**.
 4. Open **खाता**: GST ITC ₹261 logged, reconciled, with a Tally CSV export.
 5. Press **Reset** before the next run.
 
-## If voice doesn't work
+## 🎙️ If voice doesn't work
 - Header says **"Voice off: Sarvam key missing"**, or `run.py` prints **MOCK**: put `SARVAM_API_KEY` in `.env` and restart.
   Without it the app still works through the preset buttons and the **"या यहाँ लिखिए…"** box.
 - The buddy only answers questions about this merchant's Paytm business. Anything else, or speech it couldn't make
   out, gets a polite "please rephrase" instead of a guessed answer.
 - `REPLY_LLM=1` in `.env` lets Sarvam's LLM phrase the replies (default: tested templates, which are exact and faster).
 
-## Deploy
+## ☁️ Deploy
 One Railway service from the root `Dockerfile`, no Vercel needed. See [deploy/README.md](deploy/README.md).
+
+---
+
+<sub>👥 Started as a team hackathon project; see the commit history.</sub>

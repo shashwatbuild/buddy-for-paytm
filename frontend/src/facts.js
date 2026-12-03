@@ -50,6 +50,7 @@ function breakdown(sentence, lang) {
     const ref = before.match(/^(#?[\w-]+)\s+(ka|ki|ke|of|for|का|की|के)$/i)
     if (ref) { before = ''; after = `${after} (${ref[1]})` }
     let label = tidy(`${before} ${after}`).replace(/^(a|an|the|and|aur|और)\s+/i, '')
+    label = label.replace(/^(का|की|के)\s+/, '').replace(/[।.]+$/, '') // Hindi joins the amount to its name with का
     if (!label) continue
     label = simpleLabel(label)
     items.push({ k: label.charAt(0).toUpperCase() + label.slice(1), v: m[2].replace(/\s/g, '') })
@@ -107,6 +108,7 @@ export function summarize(run, reply, lang = 'en') {
     if (cut) { headline = cut[1].replace(/[.,;:]\s*$/, ''); rest = [cut[2].replace(/^./, (x) => x.toUpperCase()).replace(/[.]?$/, '.'), ...rest] }
   }
   // Keep only what the merchant must act on (a question or a next step); drop extra information.
-  const detail = (usedBreakdown ? rest.filter((x) => needsYou.test(x)) : rest).slice(0, 2).join(' ').slice(0, 190)
+  const notes = (usedBreakdown ? rest.filter((x) => needsYou.test(x)) : rest).slice(0, 2)
+  const detail = notes.join(' ').length <= 190 ? notes.join(' ') : notes[0]
   return { kind, chip, headline, context, factsTitle, detail, facts }
 }

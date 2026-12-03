@@ -2100,3 +2100,6 @@ label.cta{display:block;text-align:center;cursor:pointer}a.cta.as-link{display:b
 .hub-tasks>div .tool-mark{background:#fff;border-radius:8px;padding:2px;box-sizing:border-box}
 .wc-brand{display:block;object-fit:contain;margin:0 0 6px;border:1px solid #e9edef;border-radius:11px;padding:3px;box-sizing:border-box;background:#fff}
 .wc-brands{display:flex;gap:8px}
+.a-card.info{display:block;background:#fff;color:inherit;font-size:inherit;line-height:inherit;box-shadow:0 1px 2px rgba(10,42,99,.04),0 14px 34px rgba(10,42,99,.09)}
+/* the raised Buddy button must not cover the "or say yes" hint */
+.sign.pinned{padding-bottom:30px}

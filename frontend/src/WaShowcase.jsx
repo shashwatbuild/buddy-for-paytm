@@ -30,14 +30,14 @@ const DAY = [
 ]
 
 const ASKS = [
-  ['day', 'Aaj ka kaam sambhal lo', 'आज का काम संभाल लो'],
-  ['summary', 'Aaj ka hisaab', 'आज का हिसाब'],
-  ['udhaar', 'Udhaar kitna hai', 'उधार कितना है'],
-  ['inventory', 'Stock dikhao', 'स्टॉक दिखाओ'],
-  ['stock', 'Supplier ko order', 'सप्लायर को ऑर्डर'],
-  ['ship', 'Orders ship karo', 'ऑर्डर भेज दो'],
-  ['ads', 'Diwali ad chalao', 'दिवाली का विज्ञापन चलाओ'],
-  ['catalog', 'Catalog dikhao', 'कैटलॉग दिखाओ'],
+  ['day', "Handle today's work", 'आज का काम संभाल लो'],
+  ['summary', "Today's summary", 'आज का हिसाब'],
+  ['udhaar', 'Who owes me money?', 'उधार कितना है'],
+  ['inventory', 'Show my stock', 'स्टॉक दिखाओ'],
+  ['stock', 'Order from supplier', 'सप्लायर को ऑर्डर'],
+  ['ship', 'Ship my orders', 'ऑर्डर भेज दो'],
+  ['ads', 'Run a Diwali ad', 'दिवाली का विज्ञापन चलाओ'],
+  ['catalog', 'Show my catalog', 'कैटलॉग दिखाओ'],
   ['tally', 'Tally sync', 'Tally सिंक'],
   ['support', 'Customer support', 'ग्राहक सहायता'],
   ['payments', 'Payments', 'पेमेंट'],
@@ -46,8 +46,8 @@ const ASKS = [
 const CHIP = { day: 'bell', tally: 'receipt', support: 'chat', payments: 'in', inventory: 'box', summary: 'sales', udhaar: 'due', stock: 'box', ship: 'truck', ads: 'mega', catalog: 'tag' }
 
 // Which agent a typed message is for. null = a Paytm problem, which belongs to Buddy in the app.
-const route = (t) => (/sambhal|aaj ka kaam|काम संभाल/i.test(t) ? 'day' : /tally|invoice|टैली/i.test(t) ? 'tally' : /support|queries|ग्राहक/i.test(t) ? 'support' : /\bupi\b|payments?\b|पेमेंट/i.test(t) && !/settlement|refund|utr|chargeback/i.test(t) ? 'payments' : /\bwhy\b|\bkyu?n?\b|क्यों|kahan ga|कहाँ ग|instead|history|when .*sold/i.test(t) && !/settlement|सेटलमेंट|edi|refund|chargeback|utr/i.test(t) ? 'ask'
-  : /inventory|stock (dikhao|list|batao)|^stock\??$|इन्वेंटरी|स्टॉक (दिखाओ|बताओ)/i.test(t) ? 'inventory' : /settlement|सेटलमेंट|edi|refund|रिफंड|chargeback|soundbox|साउंडबॉक्स|utr/i.test(t) ? null
+const route = (t) => (/sambhal|aaj ka kaam|today'?s work|काम संभाल/i.test(t) ? 'day' : /tally|invoice|टैली/i.test(t) ? 'tally' : /support|queries|ग्राहक/i.test(t) ? 'support' : /\bupi\b|payments?\b|पेमेंट/i.test(t) && !/settlement|refund|utr|chargeback/i.test(t) ? 'payments' : /\bwhy\b|\bkyu?n?\b|क्यों|kahan ga|कहाँ ग|instead|history|when .*sold/i.test(t) && !/settlement|सेटलमेंट|edi|refund|chargeback|utr/i.test(t) ? 'ask'
+  : /inventory|stock (dikhao|list|batao)|show (my )?stock|^stock\??$|इन्वेंटरी|स्टॉक (दिखाओ|बताओ)/i.test(t) ? 'inventory' : /settlement|सेटलमेंट|edi|refund|रिफंड|chargeback|soundbox|साउंडबॉक्स|utr/i.test(t) ? null
   : /udhaar|udhar|उधार|owes?\b|mile|मिले|\bko\b.*\d|को.*\d/i.test(t) ? 'udhaar' : /hisaab|summary|हिसाब|सार/i.test(t) ? 'summary'
   : /ship|parcel|पार्सल|pickup/i.test(t) ? 'ship' : /\bads?\b|diwali|offer|विज्ञापन|दिवाली/i.test(t) ? 'ads' : /catalog|price list|कैटलॉग/i.test(t) ? 'catalog'
   : /supplier|reorder|mangana|सप्लायर|मंगा/i.test(t) ? 'reorder' : 'ask')
@@ -150,7 +150,7 @@ export default function WaShowcase({ lang, StatusBar }) {
       seen.push(tool); setDone([...seen]); log(tool, n, hi ? h : en)
     }
     setActive([])
-    add({ who: 'buddy', text: hi ? 'आज: ₹48,200 की बिक्री · 12 ऑर्डर भेजे · विज्ञापन से 3 नए ग्राहक।\nकल का स्टॉक ऑर्डर तैयार है, मंज़ूर करें?' : 'Aaj: ₹48,200 sale · 12 orders ship · 3 naye customers ads se.\nKal ka stock order ready hai, approve karein?', action: { label: hi ? 'मंज़ूर करें ✓' : 'Approve ✓', agent: 'stock', done: hi ? 'सप्लायर को ऑर्डर भेज दिया' : 'Order sent to your supplier' } })
+    add({ who: 'buddy', text: hi ? 'आज: ₹48,200 की बिक्री · 12 ऑर्डर भेजे · विज्ञापन से 3 नए ग्राहक।\nकल का स्टॉक ऑर्डर तैयार है, मंज़ूर करें?' : 'Today: ₹48,200 sales · 12 orders shipped · 3 new customers from ads.\nTomorrow’s stock order is ready. Approve it?', action: { label: hi ? 'मंज़ूर करें ✓' : 'Approve ✓', agent: 'stock', done: hi ? 'सप्लायर को ऑर्डर भेज दिया' : 'Order sent to your supplier' } })
     setBusy(false)
   }
 
