@@ -6,12 +6,12 @@ An AI teammate for merchants: Buddy, on the merchant's side, works with Paytm-si
 
 **Team project:** built together by a hackathon team. See the commit history for each person's work.
 
-| Port | Service | Owner |
-|---|---|---|
-| 8001 | `services/sarvam_service`: Sarvam STT / TTS / LLM / document vision | Person 1 |
-| 8002 | `services/paytm_agent`: Paytm's agent mesh + employee console | Person 2 |
-| 8003 | `services/merchant_agent`: Merchant AI Buddy (A2A orchestrator) | Person 3 |
-| 3000 | `frontend`: merchant app + live decision trace | Person 4 |
+| Port | Service |
+|---|---|
+| 8001 | `services/sarvam_service`: Sarvam STT / TTS / LLM / document vision |
+| 8002 | `services/paytm_agent`: Paytm's agent mesh + employee console |
+| 8003 | `services/merchant_agent`: Merchant AI Buddy (A2A orchestrator) |
+| 3000 | `frontend`: merchant app + live decision trace |
 
 Data lives in `data/seed`. Optional persistence is in `supabase/`.
 

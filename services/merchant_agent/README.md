@@ -27,7 +27,6 @@ Config is read from a `.env` file in this folder; copy `.env.example` to start. 
 - `DATASET_DIR`, default `<repo root>/dataset`.
 - `UTTERANCE_FAST_PATH`, default 1.
 
-See `PLAN.md` for the team master plan and the demo script.
 
 ## Team dataset (`data/seed/` at the repo root)
 The dataset as it landed (CSV + JSON, see `data/seed/README.md`) is read by `seed_adapter.py` and is the default. `GET /health` → `dataset.files` shows `dataset (data/seed: …)` for each section.
