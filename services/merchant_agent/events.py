@@ -17,6 +17,7 @@ from typing import Any, Literal, Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+import auth
 import shop
 import udhaar
 from auth import current_merchant
@@ -51,6 +52,8 @@ def _paise(payload: dict[str, Any]) -> int:
 
 
 def _accept(event: Envelope) -> dict[str, Any]:
+    if auth.demo_on() and event.merchant_phone == auth.DEMO_PHONE:
+        auth.demo_merchant()
     with shop._db() as con:
         con.execute("BEGIN IMMEDIATE")
         row = con.execute("SELECT id FROM merchants WHERE phone=?", (event.merchant_phone,)).fetchone()

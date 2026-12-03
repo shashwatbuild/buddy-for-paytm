@@ -241,6 +241,11 @@ def service_env(extra: dict[str, str] | None = None) -> dict[str, str]:
            "SARVAM_SERVICE_URL": "http://127.0.0.1:8001", "PAYTM_AGENT_URL": "http://127.0.0.1:8002"}
     env.pop("PORT", None)  # PORT belongs to the gateway; 8002 reads PORT for its own settings
     env.update(extra or {})
+    if env.get("PAYTM_ALERTS") == "1":
+        # Both agents are started from here, so the key that signs their alerts is made fresh at each
+        # start and shared only with them: nobody has to create, store or paste it.
+        env.setdefault("BUDDY_A2A_SECRET", uuid.uuid4().hex + uuid.uuid4().hex)
+        env.setdefault("BUDDY_EVENT_URL", "http://127.0.0.1:8003/a2a/event")
     return env
 
 

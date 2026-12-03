@@ -35,7 +35,7 @@ Sharma ji runs an electronics shop. He sold **₹1,00,000**, but only **₹95,84
 |---|---|
 | 📱 **Buddy in the Paytm app** | Money, payment and loan problems: it explains, then fixes or raises a ticket |
 | 💬 **Buddy on WhatsApp** | The shop's own work: udhaar, stock, orders, shipping, ads, accounts |
-| 🔔 **Speaks first** | Warns about a chargeback or a cash shortfall before he asks |
+| 🔔 **Speaks first** | The Paytm-side agent spots a problem and tells Buddy with a signed message, before he asks |
 | ✋ **You stay in charge** | Asks before it acts; large refunds go to a person |
 
 ## 🎙️ Just speak, get the answer
@@ -210,6 +210,9 @@ shown together, labelled per service. **Ctrl+C stops everything and frees the po
 - `REPLY_LLM=1` in `.env` lets Sarvam's LLM phrase the replies (default: tested templates, which are exact and faster).
 
 ## ☁️ Deploy
+Set `PAYTM_ALERTS=1` and `ALERT_MERCHANT_PHONE` to let the Paytm-side agent watch its ledger and send signed alerts to
+Buddy on its own (chargeback, bounced EDI, short settlement). The live demo has it on, with the sample shop.
+
 The live demo runs on Vercel from the root `Dockerfile` (`vercel deploy --prod`) with `PORT=8080`, `BUDDY_DEMO=1`,
 `BUDDY_SIMULATOR=1`, `UDHAAR_DB=/tmp/buddy.db`, `REPLY_LLM=0`, the Sarvam settings and `SARVAM_API_KEY`.
 `BUDDY_DEMO=1` removes the login and shares one sample shop; never set it for a real shop.

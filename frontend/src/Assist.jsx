@@ -49,13 +49,14 @@ export function useUrgentNotices(lang) {
   useEffect(() => {
     const check = () => authed('/merchant/shop/today', undefined, lang).then((d) => {
       const urgent = d.alerts.filter((a) => a.urgent && a.event_id)
+      if (seen.current && urgent.some((a) => !seen.current.has(a.key))) changed() // the Home screen reloads and shows it
       if (seen.current && canNotify && Notification.permission === 'granted') {
         urgent.filter((a) => !seen.current.has(a.key)).forEach((a) => { try { new Notification('Buddy', { body: (T[lang] || T.en).urgent(a.name || ''), tag: a.key }) } catch { /* some phones allow this only from an installed app */ } })
       }
       seen.current = new Set(urgent.map((a) => a.key))
     }).catch(() => {})
     check()
-    const i = setInterval(check, 15000)
+    const i = setInterval(check, 8000)
     return () => clearInterval(i)
   }, [lang])
 }
