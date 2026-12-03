@@ -13,7 +13,7 @@
 ![Sarvam](https://img.shields.io/badge/Voice-Sarvam_AI-f97316)
 ![Status](https://img.shields.io/badge/Status-Prototype-f59e0b)
 
-[🎬 Watch the video](#-watch-the-story) · [🧩 Problems and solutions](#-26-problems-26-solutions) · [🧠 How it works](#-how-it-works) · [🚀 Run it](#-run-it)
+[🎙️ Just speak](#️-just-speak-get-the-answer) · [🎬 Watch the video](#-watch-the-story) · [🧩 Problems and solutions](#-26-problems-26-solutions) · [🧠 How it works](#-how-it-works) · [🚀 Run it](#-run-it)
 
 <img src="media/showcase.gif" width="900" alt="Sharma ji asks about money, a fake screenshot, udhaar, a missing TV and more; Buddy answers each one">
 
@@ -33,6 +33,14 @@ Sharma ji runs an electronics shop. He sold **₹1,00,000**, but only **₹95,84
 | 💬 **Buddy on WhatsApp** | The shop's own work: udhaar, stock, orders, shipping, ads, accounts |
 | 🔔 **Speaks first** | Warns about a chargeback or a cash shortfall before he asks |
 | ✋ **You stay in charge** | Asks before it acts; large refunds go to a person |
+
+## 🎙️ Just speak, get the answer
+
+A shopkeeper is busy at the counter. With Buddy they **tap the mic, ask in Hindi or English the way they talk, and get the answer on screen and read aloud**. No menus to learn and no typing.
+
+<img src="media/voice.jpg" alt="Tap the mic, speak, and Buddy shows and speaks the answer">
+
+<sub>Voice uses Sarvam AI and needs a Sarvam API key on the server.</sub>
 
 ## 🎬 Watch the story
 
