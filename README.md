@@ -15,15 +15,12 @@
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
 ![Sarvam](https://img.shields.io/badge/Voice-Sarvam_AI-f97316)
-![Status](https://img.shields.io/badge/Status-Prototype-f59e0b)
 
 [🎙️ Just speak](#️-just-speak-get-the-answer) · [🎬 Watch the video](#-watch-the-story) · [🧩 Problems and solutions](#-26-problems-26-solutions) · [🧠 How it works](#-how-it-works) · [🚀 Run it](#-run-it)
 
 <img src="media/showcase.gif" width="900" alt="Sharma ji asks about money, a fake screenshot, udhaar, a missing TV and more; Buddy answers each one">
 
 </div>
-
-> ⚠️ **Prototype, not an official product.** It started as a Paytm × Sarvam hackathon project (Track 3). It is not affiliated with or endorsed by Paytm, Sarvam, WhatsApp, Meta, Google, Tally or Shiprocket; their names and logos belong to their owners. All data shown is sample data.
 
 ## 😟 The problem
 
@@ -61,7 +58,7 @@ About 8½ minutes · Hinglish · all 26 problems with app screens · [download t
 
 ## 🧩 26 problems, 26 solutions
 
-✅ works in the prototype on sample data or the shop's records  ·  🧪 concept, scripted example
+✅ working end to end on demo data  ·  🧪 concept preview
 
 ### 📱 In the Paytm app
 
@@ -147,16 +144,15 @@ It watches its ledger and sends a signed alert (HMAC-SHA256) when it finds a cha
 
 **React + Vite** · **FastAPI** · **Sarvam AI** (speech and language) · **SQLite** · **agent-to-agent** hand-offs with consent
 
-## 🔎 What is real and what is simulated
+## 🔎 What runs today
 
-Login, udhaar, stock, expiry, bills and the problem flows run for real on sample data. Nothing is sent to WhatsApp, no money moves and no partner service is connected.
+Login, udhaar, stock, expiry, bills, voice and the agent flows run end to end on demo data. Partner connections (WhatsApp, shipping, ads, accounting) are previews: nothing is sent and no money moves.
 
 <details>
-<summary><b>Full list of what is simulated</b></summary>
+<summary><b>Details of the preview screens</b></summary>
 
 
-This is a working prototype. These screens look and behave like the finished product, but have **no real account
-or service behind them**. They appear only when `BUDDY_SIMULATOR=1`; leave it empty for real shops.
+These preview screens behave like the finished product; **no partner account or service is connected yet**. They appear only when `BUDDY_SIMULATOR=1`; leave it empty for real shops.
 
 | Screen | What really happens |
 |---|---|
@@ -242,4 +238,4 @@ One Railway service from the root `Dockerfile`, no Vercel needed. See [deploy/RE
 
 ---
 
-<sub>👥 Started as a team hackathon project; see the commit history.</sub>
+<sub>👥 Began at a hackathon; see the commit history. Independent project, not affiliated with or endorsed by Paytm, Sarvam, WhatsApp, Meta, Google, Tally or Shiprocket; names and logos belong to their owners.</sub>
