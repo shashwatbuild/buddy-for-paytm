@@ -1,6 +1,7 @@
-// The rich cards inside the WhatsApp showcase. Brand marks are simple drawings for the prototype; Buddy is
-// not affiliated with those companies. Shipping, ads and bill data are examples (README "What is simulated").
+// The rich cards inside the WhatsApp showcase. Buddy is not affiliated with the companies whose marks appear. Shipping, ads and bill data are examples (README "What is simulated").
 import React, { useState } from 'react'
+import { ShippingDay, UdhaarDay, MarketingDay, CatalogDay, TallyDay, SupportDay, PaymentsDay } from './WaDaily.jsx'
+import { downloadTally } from './Connect.jsx'
 
 const P = {
   sales: <path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" />,
@@ -17,22 +18,16 @@ const P = {
 }
 export const Ico = ({ n, size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[n]}</svg>
 
-const BRANDS = {
-  shiprocket: ['Shiprocket', <><path d="M6 3l14 9-14 9z" fill="none" stroke="#5b2d8e" strokeWidth="2.4" strokeLinejoin="round" /><path d="M9 8.5l6 3.5-6 3.5z" fill="#2fbf71" /></>],
-  meta: ['Meta Ads', <path d="M3 15c0-4 1.8-8 4.2-8 3.6 0 6 10 9.6 10 2 0 3.2-1.6 3.2-4s-1.6-6-4-6c-3.6 0-6 10-9.4 10C4.4 17 3 16.4 3 15z" fill="none" stroke="#0866ff" strokeWidth="2.2" />],
-  google: ['Google Ads', <><path d="M14 4l6 12" stroke="#4285f4" strokeWidth="5" strokeLinecap="round" /><path d="M10 6L5 16" stroke="#fbbc04" strokeWidth="5" strokeLinecap="round" /><circle cx="5.5" cy="17" r="3" fill="#34a853" /></>],
-}
-export const Brand = ({ id }) => (
-  <span className="wc-brand"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">{BRANDS[id][1]}</svg>{BRANDS[id][0]}</span>
-)
+const BRANDS = { shiprocket: ['ship', 'Shiprocket'], meta: ['meta', 'Meta Ads'], google: ['google', 'Google Ads'] }
+export const Brand = ({ id }) => <img className="wc-brand" src={`/brand/tools/${BRANDS[id][0]}.png`} alt={BRANDS[id][1]} width="44" height="44" />
 
 const supplier = (n) => (/Havells|Philips|Syska|Anchor|Crompton/i.test(n) ? 'Gupta Electricals' : /Usha|Samsung|Fan/i.test(n) ? 'Jain Distributors' : 'Gaffar Market')
 const rupees = (p) => '₹' + (p / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 // A number box used while a draft is being edited.
 const Num = ({ value, onChange, label }) => <input className="wc-num" inputMode="numeric" aria-label={label} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-export const EDITABLE = ['order', 'ads', 'reply', 'bill']
+export const EDITABLE = ['order', 'ads', 'bill']
 export const valid = (c) => (c.type === 'order' ? c.items.every((i) => Number(i.suggest) > 0) : c.type === 'bill' ? c.rows.every((r) => Number(r.qty) > 0)
-  : c.type === 'ads' ? Number(c.budget ?? 2000) >= 100 && Number(c.days ?? 5) >= 1 : c.type === 'reply' ? c.message.trim().length > 1 : true)
+  : c.type === 'ads' ? Number(c.budget ?? 2000) >= 100 && Number(c.days ?? 5) >= 1 : true)
 const Head = ({ icon, title, right }) => <div className="wc-head"><span className="wc-ic"><Ico n={icon} /></span><b>{title}</b>{right}</div>
 
 // Product groups for the compact catalog, matched on the item name.
@@ -70,6 +65,12 @@ function Catalog({ items, hi, stock = false }) {
 
 export function Card({ card, hi, editing, onChange }) {
   const t = (en, h) => (hi ? h : en)
+  if (card.type === 'shipping') return <ShippingDay hi={hi} />
+  if (card.type === 'udhaarday') return <UdhaarDay total={card.total} people={card.people} hi={hi} />
+  if (card.type === 'marketing') return <MarketingDay hi={hi} />
+  if (card.type === 'tally') return <><TallyDay hi={hi} /><span role="button" tabIndex={0} className="wc-more" onClick={() => downloadTally().catch(() => {})}>{t('Download Tally file', 'Tally फ़ाइल डाउनलोड करें')}</span></>
+  if (card.type === 'support') return <SupportDay hi={hi} />
+  if (card.type === 'payments') return <PaymentsDay hi={hi} />
   if (card.type === 'summary') {
     const tiles = [['sales', t('Sales today', 'आज की बिक्री'), rupees(card.sales)], ['in', t('Udhaar received', 'उधार मिला'), rupees(card.received)], ['due', t('Udhaar pending', 'उधार बाकी'), rupees(card.pending)], ['bell', t('Need you', 'ध्यान चाहिए'), card.alerts]]
     return (
@@ -123,7 +124,7 @@ export function Card({ card, hi, editing, onChange }) {
       </>
     )
   }
-  if (card.type === 'catalog') return <Catalog items={card.items} hi={hi} />
+  if (card.type === 'catalog') return <><CatalogDay hi={hi} /><Catalog items={card.items} hi={hi} /></>
   if (card.type === 'inventory') return <Catalog items={card.items} hi={hi} stock />
   if (card.type === 'history') {
     const word = { in: t('came in', 'आए'), sale: t('sold', 'बिके'), less: t('damaged / missing', 'खराब / गुम') }
@@ -143,11 +144,5 @@ export function Card({ card, hi, editing, onChange }) {
       </>
     )
   }
-  return (
-    <>
-      <Head icon="chat" title={t('Reply for your customer', 'ग्राहक के लिए जवाब')} />
-      <div className="wc-quote">{card.asked}</div>
-      {editing ? <textarea className="wc-area" rows={5} maxLength={600} aria-label="Reply" value={card.message} onChange={(e) => onChange({ ...card, message: e.target.value })} /> : <div className="wc-text">{card.message}</div>}
-    </>
-  )
+  return null
 }
