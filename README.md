@@ -105,7 +105,9 @@ flowchart LR
     V["🎙️ Sarvam voice"] <--> B
 ```
 
-<img src="media/agent-mesh.jpg" alt="Agent mesh in the app and the WhatsApp tool hub">
+<img src="media/agents-app.jpg" alt="In the app: Merchant Buddy takes consent, then talks to Paytm's agent and its specialists">
+
+<img src="media/agents-whatsapp.jpg" alt="On WhatsApp: one Buddy connected to Tally, Shiprocket, payments, warehouse, support and ads">
 
 ## 🛠️ Built with
 
