@@ -54,7 +54,7 @@ A shopkeeper is busy at the counter. With Buddy they **tap the mic, ask in Hindi
 
 <a href="https://youtu.be/Suw6IawOaE4"><img src="https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch on YouTube" height="40"></a>
 
-About 7 minutes · Hinglish · all 26 problems with app screens · [download the file](media/buddy-demo.mp4)
+About 8½ minutes · Hinglish · all 26 problems with app screens · [download the file](media/buddy-demo.mp4)
 <sub>Narration uses AI-generated voices.</sub>
 
 </div>
