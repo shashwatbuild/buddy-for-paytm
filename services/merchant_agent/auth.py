@@ -10,6 +10,7 @@ import hmac
 import os
 import re
 import secrets
+import threading
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -180,8 +181,42 @@ def _bearer(authorization: Optional[str]) -> str:
     return token.strip() if scheme.lower() == "bearer" else ""
 
 
+# ---- open demo (BUDDY_DEMO=1): a public site where every visitor sees one shared sample shop ----
+DEMO_ID, DEMO_PHONE = "M_demo", "9000000000"
+_demo_lock = threading.Lock()
+
+
+def demo_on() -> bool:
+    return os.getenv("BUDDY_DEMO", "").strip() == "1"
+
+
+def demo_merchant() -> dict[str, str]:
+    """The sample shop, created on first use. Same id on every server instance, so no session is needed."""
+    merchant = {"id": DEMO_ID, "shop_name": "Sharma Electronics", "phone": DEMO_PHONE}
+    with _demo_lock:
+        with connect() as con:
+            if con.execute("SELECT 1 FROM merchants WHERE id=?", (DEMO_ID,)).fetchone():
+                return merchant
+            salt = secrets.token_bytes(16)  # a random PIN nobody knows: this account cannot be logged into
+            con.execute("INSERT INTO merchants (id,phone,shop_name,pin_salt,pin_hash,created_at) VALUES (?,?,?,?,?,?)",
+                        (DEMO_ID, DEMO_PHONE, merchant["shop_name"], salt, _hash(secrets.token_hex(16), salt),
+                         now().isoformat()))
+        import sample_shop  # imported late: it imports this module
+        sample_shop.load(DEMO_PHONE, replace=True)
+    return merchant
+
+
+@router.post("/demo")
+def demo() -> dict[str, Any]:
+    if not demo_on():
+        raise fail(404, "NO_DEMO", "This server needs a login.", "लॉग इन ज़रूरी है।")
+    return {"token": "demo", "merchant": demo_merchant()}
+
+
 def current_merchant(authorization: Optional[str] = Header(default=None)) -> dict[str, str]:
     """The only source of a merchant id for protected routes: never trust one sent by the client."""
+    if demo_on():
+        return demo_merchant()  # only ever the sample shop, whatever token was sent
     token = _bearer(authorization)
     if token:
         with connect() as con:

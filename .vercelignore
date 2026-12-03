@@ -1,0 +1,17 @@
+# never uploaded: secrets, local records, private notes and large media
+.env
+.env.*
+!.env.example
+**/.env
+docs
+video
+media
+**/.venv
+.venv
+**/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+services/merchant_agent/data
+.claude
+.git

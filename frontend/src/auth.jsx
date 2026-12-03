@@ -26,6 +26,15 @@ export async function authed(path, body, lang) {
   return j
 }
 
+// On a public demo server there is no login: it hands out the sample shop. Elsewhere this returns false.
+export async function openDemo() {
+  try {
+    const r = await authed('/merchant/auth/demo', {}, 'en')
+    setToken(r.token)
+    return true
+  } catch { return false }
+}
+
 export async function logout(lang) {
   try { await authed('/merchant/auth/logout', {}, lang) } catch { /* the server may be down: still forget the token */ }
   setToken('')

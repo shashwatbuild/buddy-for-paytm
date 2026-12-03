@@ -7,7 +7,7 @@ import { SCENARIOS, runScenario, routeText, initLedger, applyEffects, liveOk, sa
 import Buddy from './Buddy.jsx'
 import { loadLang, saveLang, t as tr } from './i18n.js'
 import { buildAlerts } from './alerts.js'
-import { AUTH_EVENT, Login, getToken, logout } from './auth.jsx'
+import { AUTH_EVENT, Login, getToken, logout, openDemo } from './auth.jsx'
 import { UrgentAlerts, downloadRecords, exportLabel } from './Shop.jsx'
 import { NotifyButton, useUrgentNotices, Simulator } from './Assist.jsx'
 import { authed } from './auth.jsx'
@@ -757,7 +757,10 @@ export default function Root() {
     window.addEventListener(AUTH_EVENT, sync)
     return () => window.removeEventListener(AUTH_EVENT, sync)
   }, [])
+  const [asking, setAsking] = useState(true) // is this an open demo server?
+  useEffect(() => { if (!token) openDemo().finally(() => setAsking(false)) }, [token])
   if (token) return <App />
+  if (asking) return <main className="lg-page" aria-busy="true" />
   const pick = (l) => { setLang(l); saveLang(l) }
   return (
     <main className="lg-page">

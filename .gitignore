@@ -20,3 +20,4 @@ services/merchant_agent/data/
 
 # generated demo video and its working files
 video/
+.vercel
